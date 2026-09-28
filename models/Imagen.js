@@ -11,7 +11,12 @@ Imagen.init(
       primaryKey: true,
     },
 
+     publicacion_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
 
+     
      data: {
       type: DataTypes.BLOB('long'),
        allowNull: false,
@@ -35,8 +40,13 @@ Imagen.init(
 
       type:DataTypes.STRING,
       allowNull:false
-    }
+    },
 
+    comentarios_abiertos: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true, 
+    }
 
     
   },

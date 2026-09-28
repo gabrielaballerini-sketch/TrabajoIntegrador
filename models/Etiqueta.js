@@ -16,6 +16,7 @@ Etiqueta.init(
     nombre: {
       type: DataTypes.STRING(100),
       allowNull: false,
+      unique: true,
     }
 
   },

@@ -18,25 +18,20 @@ Publicacion.init(
       type: DataTypes.TEXT,
        allowNull: true,
     },
-    comentarios_abiertos: {
-      type: DataTypes.BOOLEAN,
-      defaultValue: true,// los comentarios abiertos x defecto
-     
-    },
+   
     estado: {
     type: DataTypes.ENUM('activa', 'en_revision', 'dada_de_baja'),
     defaultValue: 'activa',
     allowNull: false,
+  
     },
-    modificable: {
+    
+    bloqueada: {
     type: DataTypes.BOOLEAN,
-     defaultValue: true, // se pone en false cuando recibe la primera denuncia
+     defaultValue: false, // se pone en true cuando recibe la primera denuncia
     }
 
 
-
-
- 
     
   },
   {

@@ -31,9 +31,11 @@ Comentario.belongsTo(Usuario,{foreignKey:'usuario_id', as: 'usuario'})
 Imagen.hasMany(Comentario,{foreignKey:'imagen_id',as: 'comentarios',onDelete:'CASCADE'});
 Comentario.belongsTo(Imagen,{foreignKey:'imagen_id'})
 
-Imagen.hasMany(Denuncia, { foreignKey: 'elemento_id', as: 'denuncias' });
+
 Denuncia.belongsTo(MotivoDenuncia, { foreignKey: 'motivo_id', as: 'motivoDenuncia' }); 
-Denuncia.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'denunciante' }); 
+
+
+MotivoDenuncia.hasMany(Denuncia, { foreignKey: 'motivo_id', as: 'denuncias' });
 
 
 Imagen.hasMany(Valoracion,{foreignKey:'imagen_id', as: 'valoraciones',onDelete:'CASCADE'});
@@ -53,26 +55,15 @@ foreignKey:'usuario_id'
 
 
 //bien
-Usuario.belongsToMany(Usuario,{
-through:Seguidor,
-as:'seguidos',
-foreignKey:'seguidor_id',
+Usuario.belongsToMany(Usuario,{through:Seguidor,as:'seguidos',foreignKey:'seguidor_id',
 otherKey:'seguido_id',
 onDelete: 'CASCADE'
 })
 //bien
-Usuario.belongsToMany(Usuario,{
-through:Seguidor,
-as:'seguidores',
-foreignKey:'seguido_id',
+Usuario.belongsToMany(Usuario,{through:Seguidor,as:'seguidores',foreignKey:'seguido_id',
 otherKey:'seguidor_id',
 onDelete: 'CASCADE'
 })
-
-
-
-
-
 
 Usuario.hasMany(Mensaje,{foreignKey:'remitente_id',as:'mensajesEnviados',onDelete:'CASCADE' })
 Mensaje.belongsTo(Usuario,{foreignKey:'remitente_id',as:'remitente' })
@@ -174,29 +165,26 @@ Etiqueta.belongsToMany(Publicacion,{
 
 
 
+Usuario.hasMany(Denuncia, {  foreignKey: "usuario_id",  as: "denunciasRealizadas",
+});
+
+
+Denuncia.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'denunciante' });
 
 
 
-// usuario con publicacion 
+
+Imagen.hasMany(Denuncia, { foreignKey: 'imagen_id', as: 'denuncias' });
+Denuncia.belongsTo(Imagen, { foreignKey: 'imagen_id', as: 'imagen' });
+
+Comentario.hasMany(Denuncia, { foreignKey: 'comentario_id', as: 'denuncias' });
+Denuncia.belongsTo(Comentario, { foreignKey: 'comentario_id', as: 'comentario' });
 
 
-Usuario.hasMany(Denuncia,{
-foreignKey:'usuario_id',
-as:'denunciasRealizadas',
-onDelete:'CASCADE'
-})
 
 
-
-Denuncia.belongsTo(Usuario,{
-foreignKey:'usuario_id',
-as:'usuario'
-
-
-})
 
 Rol.hasMany(Usuario, { foreignKey: 'rol_id', as: 'usuarios' });
 Usuario.belongsTo(Rol, { foreignKey: 'rol_id', as: 'rol' });
 
-MotivoDenuncia.hasMany(Denuncia, { foreignKey: 'motivo_id', as: 'denuncias' });
-Denuncia.belongsTo(MotivoDenuncia, { foreignKey: 'motivo_id', as: 'motivo' });
+

@@ -94,13 +94,13 @@ export const desestimar = async (req, res) => {
 
     for (const imagen of imagenes) {
       await Denuncia.destroy({
-        where: { tipo: 'imagen', elemento_id: imagen.id }
+        where: { tipo: 'imagen', imagen_id: imagen.id }
       });
     }
 
-    // volvemos la publicación a activa y modificable
+    // volvemos la publicación a activa y no este bloqueada
     await Publicacion.update(
-      { estado: 'activa', modificable: true },
+      { estado: 'activa', bloqueada: false },
       { where: { id } }
     );
 

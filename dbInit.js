@@ -8,7 +8,33 @@ async function inicializarDB() {
     try {
         console.log("Sincronizando base de datos...");
        
-        await sequelize.sync({force: true}); 
+        await sequelize.sync({force: false}); 
+
+// coloco las restricciones del check para puntaje de valoraciones
+
+await sequelize.query(`
+  ALTER TABLE valoraciones
+
+  DROP CONSTRAINT IF EXISTS chk_puntaje_rango,
+
+  ADD CONSTRAINT chk_puntaje_rango CHECK (puntaje BETWEEN 1 AND 5);
+`);
+
+
+// chequeo en bd denuncias para q sea imagen o comentario
+await sequelize.query(`
+  ALTER TABLE denuncia
+
+  DROP CONSTRAINT IF EXISTS chk_denuncia_tipo_coherente,
+  ADD CONSTRAINT chk_denuncia_tipo_coherente CHECK (
+
+    (tipo = 'imagen'     AND imagen_id     IS NOT NULL AND comentario_id IS NULL) OR
+  
+    (tipo = 'comentario' AND comentario_id IS NOT NULL AND imagen_id     IS NULL)
+  );
+`);
+
+
 
         console.log("Cargando roles...");
 
@@ -29,6 +55,8 @@ async function inicializarDB() {
 
 
         console.log("Cargando usuarios de prueba...");
+
+
 
         await Usuario.bulkCreate([
             {

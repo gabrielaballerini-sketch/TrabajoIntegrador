@@ -5,15 +5,33 @@ import { Publicacion } from '../models/Publicacion.js';
 export const crearDenuncia = async (req, res) => {
   try {
     const usuario = req.session.usuario;
-    const { tipo, elemento_id, motivo_id, descripcion } = req.body;
+    const { tipo,  imagen_id, comentario_id, motivo_id, descripcion } = req.body;
+
+// veo si se denuncia imagen o comentario
+    const elementoId = tipo === "imagen" ? imagen_id : comentario_id;
+
+const whereDenuncia = {
+      usuario_id: usuario.id,
+      tipo,
+    };
+
+
+
+//agrego clave imagen_id x ser imagen 
+
+ if (tipo === "imagen") {
+      whereDenuncia.imagen_id = imagen_id;
+    }
+
+    if (tipo === "comentario") {
+      whereDenuncia.comentario_id = comentario_id;
+    }
+
 
     // 1. Verificar que no haya denunciado este elemento antes
     const yaDenuncio = await Denuncia.findOne({
-      where: {
-        usuario_id: usuario.id,
-        tipo,
-        elemento_id
-      }
+      where: whereDenuncia 
+    
     });
 
     if (yaDenuncio) {
@@ -22,9 +40,16 @@ export const crearDenuncia = async (req, res) => {
 
     // 2. Crear la denuncia
     await Denuncia.create({
+
       usuario_id: usuario.id,
       tipo,
-      elemento_id,
+
+      // Si es imagen, se guarda imagen_id.
+      // Si es comentario, se guarda comentario_id.
+      imagen_id: tipo === "imagen" ? imagen_id : null,
+      comentario_id:
+        tipo === "comentario" ? comentario_id : null,
+
       motivo_id,
       descripcion
     });
@@ -33,38 +58,38 @@ export const crearDenuncia = async (req, res) => {
     if (tipo === 'imagen') {
 
       const cantidadDenuncias = await Denuncia.count({
-        where: { tipo: 'imagen', elemento_id },
+        where: { 
+          tipo: 'imagen', 
+          imagen_id: imagen_id,
+         },
         distinct: true,
         col: 'usuario_id'
       });
 
-      const imagen = await Imagen.findByPk(parseInt(elemento_id));
+      const imagen = await Imagen.findByPk(parseInt(imagen_id));
 
       if (imagen) {
-
-  console.log('=== DEBUG DENUNCIA ===');
-  console.log('elemento_id recibido:', elemento_id);
-  console.log('elemento_id parseado:', parseInt(elemento_id));
-  console.log('imagen.id:', imagen.id);
-  console.log('imagen.publicacion_id:', imagen.publicacion_id);
-  console.log('cantidadDenuncias:', cantidadDenuncias);
-  console.log('¿llega al if >= 3?:', cantidadDenuncias >= 3);
-
-
-
-
-
+      //  console.log("=== DEBUG DENUNCIA ===");
+      //  console.log("imagen_id recibido:", imagen_id);
+      //  console.log("imagen.id:", imagen.id);
+      //  console.log(
+      //    "imagen.publicacion_id:",
+      //    imagen.publicacion_id
+     //   );
+     //   console.log(
+     //     "cantidadDenuncias:",
+     //     cantidadDenuncias
+    //    );
 
 
         await Publicacion.update(
-          { modificable: false },
-          { where: { id: imagen.publicacion_id } }
+          { bloqueada: true },
+          { where: { 
+            id: imagen.publicacion_id } }
         );
 
 
-console.log('Cantidad de denuncias:', cantidadDenuncias);
-console.log('Imagen encontrada:', imagen?.id);
-console.log('Publicación:', imagen?.publicacion_id);
+
 
         if (cantidadDenuncias >= 3) {
           await Publicacion.update(

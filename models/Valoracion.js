@@ -11,6 +11,14 @@ Valoracion.init(
       primaryKey: true,
     },
 
+    usuario_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    imagen_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    }, 
 
 
 puntaje:{

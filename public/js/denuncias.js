@@ -6,15 +6,28 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
 
       const tipo = form.querySelector('[name="tipo"]').value;
-      const elemento_id = form.querySelector('[name="elemento_id"]').value;
+    
       const motivo_id = form.querySelector('[name="motivo_id"]').value;
       const descripcion = form.querySelector('[name="descripcion"]').value;
+
+// Dependiendo de qu estamos denunciando,
+      // obtenemos el ID correspondiente.
+      const imagen_id =
+        tipo === 'imagen'
+          ? form.querySelector('[name="imagen_id"]').value
+          : null;
+
+      const comentario_id =
+        tipo === 'comentario'
+          ? form.querySelector('[name="comentario_id"]').value
+          : null;
+
 
       try {
         const respuesta = await fetch('/denuncias/crear', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tipo, elemento_id, motivo_id, descripcion })
+          body: JSON.stringify({ tipo, imagen_id, comentario_id, motivo_id, descripcion })
         });
 
         const resultado = await respuesta.json();

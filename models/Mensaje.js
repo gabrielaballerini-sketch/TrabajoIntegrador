@@ -17,7 +17,7 @@ Mensaje.init(
     },
     
     leido: {
-      type: DataTypes.TEXT,
+      type: DataTypes.BOOLEAN,
       defaultValue:false
 
     }

@@ -14,10 +14,14 @@ Comentario.init(
       type: DataTypes.TEXT,
       allowNull: false,
     },
-   
-
-
-
+   usuario_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    imagen_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
   
     
   },
@@ -26,7 +30,8 @@ Comentario.init(
     modelName: 'Comentario', 
     tableName: 'comentarios', 
     createdAt: true,
-    updatedAt: true
+    updatedAt: true,
+    paranoid: true,   // borrado logico
   },
 );
 

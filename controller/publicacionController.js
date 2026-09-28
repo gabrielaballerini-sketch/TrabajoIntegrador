@@ -81,16 +81,39 @@ export const crearPublicacion = async (req, res) => {
     res.status(500).send('Error al crear publicación');
   }
 };
+
 export const eliminarPublicacion = async (req, res) => {
   try {
     const { id } = req.params;
-    await Publicacion.destroy({ where: { id, usuario_id: req.session.usuario.id } });
+    const usuario = req.session.usuario;
+
+    const publicacion = await Publicacion.findOne({
+      where: {
+        id,
+        usuario_id: usuario.id
+      }
+    });
+
+    if (!publicacion) {
+      return res.status(404).send('Publicación no encontrada');
+    }
+
+    if (publicacion.bloqueada) {
+      return res.redirect('/home');
+    }
+
+    await publicacion.destroy();
+
     res.redirect('/home');
+
   } catch (error) {
     console.log(error.message);
     res.status(500).send('Error al eliminar publicación');
   }
 };
+
+
+
 
 
 export const mostrarFormularioEditar = async (req, res) => {
@@ -107,7 +130,7 @@ export const mostrarFormularioEditar = async (req, res) => {
       return res.status(404).send('Publicación no encontrada');
     }
 
-    if (!publicacion.modificable) {
+    if (publicacion.bloqueada) {
       return res.redirect('/home');
     }
 
@@ -136,7 +159,7 @@ export const editarPublicacion = async (req, res) => {
       return res.status(404).send('Publicación no encontrada');
     }
 
-    if (!publicacion.modificable) {
+    if (publicacion.bloqueada) {
       return res.redirect('/home');
     }
 

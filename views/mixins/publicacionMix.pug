@@ -40,17 +40,21 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
       p.card-text= publicacion.descripcion
       hr.text-muted.opacity-25
 
-       //- ACCIONES (EDITAR / ELIMINAR)
+      //- ACCIONES (EDITAR / ELIMINAR)
 
-      if publicacion.modificable
+      //- VERIFICO Q SEA LA PUBLICACION MIA PRIMERO
+      //- SI ES SI.. MIRO SI ESTABA BLOQUEADA , PARA MOSTRARLE Q NO PUEDE MODIF
+
+      if usuarioLogueado && publicacion.autor && String(publicacion.autor.id) === String(usuarioLogueado.id)
+        if !publicacion.bloqueada
          .d-flex.gap-2
             a.btn.btn-sm.btn-outline-primary(href=`/publicaciones/${publicacion.id}/editar`) ✏️ Editar
             form(action=`/publicaciones/${publicacion.id}/eliminar` method="POST")
              button.btn.btn-sm.btn-outline-danger(
                 type="submit"
                 onclick="return confirm('¿Seguro que querés eliminar esta publicación?')") 🗑 Eliminar
-      else
-        p.text-muted.small 🔒 Esta publicación tiene denuncias y no puede ser modificada.
+        else
+          p.text-muted.small 🔒 Esta publicación tiene denuncias y no puede ser modificada.
         
 
       //- IMAGEN PRINCIPAL + VALORACIÓN
@@ -127,7 +131,7 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
             .collapse.mt-2(id=`denunciaImagen-${publicacion.imagenes[0].id}`)
               form.formDenuncia(action="/denuncias/crear" method="POST")
                 input(type="hidden" name="tipo" value="imagen")
-                input(type="hidden" name="elemento_id" value=publicacion.imagenes[0].id)
+                input(type="hidden" name="imagen_id" value=publicacion.imagenes[0].id)
             
                 select.form-select.mb-2(name="motivo_id" required)
                   option(value="" disabled selected) Elegí un motivo
@@ -165,7 +169,7 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
                   .collapse(id=`denunciaComentario-${comentario.id}`)
                     form.formDenuncia(action="/denuncias/crear" method="POST")
                       input(type="hidden" name="tipo" value="comentario")
-                      input(type="hidden" name="elemento_id" value=comentario.id)
+                      input(type="hidden" name="comentario_id" value=comentario.id)
                   
                       select.form-select.mb-2(name="motivo_id" required)
                         option(value="" disabled selected) Motivo
