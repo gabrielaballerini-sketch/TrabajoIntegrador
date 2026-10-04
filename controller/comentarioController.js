@@ -4,6 +4,8 @@ import { Publicacion } from '../models/Publicacion.js';
 import { Denuncia } from '../models/Denuncia.js';
 import { Usuario } from '../models/Usuario.js';
 import { MotivoDenuncia } from '../models/MotivoDenuncia.js';
+import { crearNotificacion } from './NotificacionController.js';
+
 
 
 
@@ -27,10 +29,17 @@ export const crearComentario = async (req, res) => {
 
 
 
-    // Busco la imagen
+    // Busco la imagen 
+    // busco model publicacion para saber el usuario_id
 
 
-    const imagen = await Imagen.findByPk(imagenId);
+   const imagen = await Imagen.findByPk(imagenId, {
+  include: [
+    {
+      model: Publicacion
+    }
+  ]
+});
 
     if (!imagen) {
       return res.status(404).send('Imagen no encontrada');
@@ -61,6 +70,13 @@ export const crearComentario = async (req, res) => {
       imagen_id: imagen.id
 
     });
+
+    await crearNotificacion(
+  imagen.Publicacion.usuario_id,
+  usuario.id,
+  'comentario',
+  `${usuario.nombre} ${usuario.apellido} comentó tu publicación`
+);
 
 
     return res.redirect(

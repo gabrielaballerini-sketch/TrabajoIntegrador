@@ -37,7 +37,7 @@ import routerDenuncias from './routes/routerDenuncias.js';
 
 import routerValidador from './routes/routerValidador.js';
 
-
+import routerNotificaciones from "./routes/routerNotificaciones.js";
 
 
 const PORT = process.env.PORT;
@@ -134,6 +134,8 @@ app.use('/valoraciones',auth,  routerValoracion);
 app.use('/denuncias', auth, routerDenuncias);
 
 app.use('/validador', routerValidador);
+
+app.use("/notificaciones", auth, routerNotificaciones);
 
 
 

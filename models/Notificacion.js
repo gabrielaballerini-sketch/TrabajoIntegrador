@@ -18,13 +18,21 @@ tipo: {
     leida: {
       type: DataTypes.BOOLEAN,
        allowNull: false,
+       defaultValue: false,
     },
 
+
+    //destinatario
  usuario_id:{
 type:DataTypes.INTEGER,
 allowNull:false,
 
  },
+//quien notifico
+  actor_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
    
  texto:{
 type:DataTypes.STRING,

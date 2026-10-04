@@ -1,6 +1,7 @@
 import { Valoracion } from '../models/Valoracion.js';
 import { Imagen } from '../models/Imagen.js'; // Asegurate de importar el modelo
 import { Publicacion } from '../models/Publicacion.js';
+import { crearNotificacion } from './NotificacionController.js';
 
 
 export async function valorarImagen(req, res) {
@@ -60,6 +61,14 @@ export async function valorarImagen(req, res) {
             usuario_id: usuarioId,
             imagen_id: imagenId
         });
+
+
+        await crearNotificacion(
+        autorId,
+         usuarioId,
+        'valoracion',
+        `${req.session.usuario.nombre} ${req.session.usuario.apellido} valoró una imagen de tu publicación`
+         );
 
         return res.redirect(`/home#pub-${imagen.Publicacion.id}`);
 

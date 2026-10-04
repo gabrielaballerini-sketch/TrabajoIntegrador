@@ -12,6 +12,8 @@ import { Valoracion } from "../models/Valoracion.js";
 
 import { MotivoDenuncia } from '../models/MotivoDenuncia.js';
 
+import { crearNotificacion } from './NotificacionController.js';
+
 export const seguirUsuario = async (req,res)=>{
 
 try{
@@ -30,12 +32,28 @@ if (parseInt(seguidorId, 10) === parseInt(seguidoId, 10)) {
 
 
  //findOrCreate busca si ya existe. Si existe, no hace un doble INSERT.
-  await Seguidor.findOrCreate({
-    where:{
-      seguidor_id: seguidorId,
-      seguido_id: seguidoId
-    }
-  });
+  const [relacion, creado] = await Seguidor.findOrCreate({
+  where:{
+    seguidor_id: seguidorId,
+    seguido_id: seguidoId
+  }
+});
+
+if (creado) {
+
+  const usuarioSeguidor = await Usuario.findByPk(seguidorId);
+
+  await crearNotificacion(
+    seguidoId,
+    seguidorId,
+    'seguidor',
+    `${usuarioSeguidor.nombre} ${usuarioSeguidor.apellido} comenzó a seguirte`
+  );
+}
+
+
+
+
 
   //pasaba al perfil antes
  // res.redirect(`/usuarios/${seguidoId}`);
