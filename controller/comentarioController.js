@@ -4,7 +4,7 @@ import { Publicacion } from '../models/Publicacion.js';
 import { Denuncia } from '../models/Denuncia.js';
 import { Usuario } from '../models/Usuario.js';
 import { MotivoDenuncia } from '../models/MotivoDenuncia.js';
-import { crearNotificacion } from './NotificacionController.js';
+import { crearNotificacion } from './notificacionController.js';
 
 
 

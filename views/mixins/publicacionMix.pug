@@ -105,6 +105,33 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
                 a(href="/auth/login") Iniciá sesión
                 |  para puntuar esta imagen.
 
+          if usuarioLogueado && publicacion.autor && String(publicacion.autor.id) !== String(usuarioLogueado.id)
+          
+            .mt-3
+          
+              if publicacion.imagenes[0].interesMarcado
+          
+                button.btn.btn-success(
+                  type="button"
+                  disabled
+                )
+                  | ✅ Interés enviado
+          
+              else
+          
+                form(
+                  action=`/intereses/${publicacion.imagenes[0].id}`
+                  method="POST"
+                )
+          
+                  button.btn.btn-outline-success(
+                    type="submit"
+                    onclick="return confirm('¿Querés informar que estás interesado/a en adquirir esta imagen?')"
+                  )
+                    | 💰 Me interesa
+
+
+
         //- MINIATURAS (solo si hay más de una imagen)
         if publicacion.imagenes.length > 1
           .d-flex.gap-2.mt-3.overflow-auto

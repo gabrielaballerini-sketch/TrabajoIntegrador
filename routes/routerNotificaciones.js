@@ -3,15 +3,15 @@ import { Router } from "express";
 import {
   mostrarNotificaciones,
   marcarLeida,
-} from "../controller/NotificacionController.js";
+} from "../controller/notificacionController.js"
 
 
 import { auth } from "../middlewares/authMiddlewares.js";
 
 const router = Router();
 
-router.get("/", auth, mostrarNotificaciones);
+router.get("/",  mostrarNotificaciones);
 
-router.post("/:id/leida", auth, marcarLeida);
+router.post("/:id/leida",  marcarLeida);
 
 export default router;

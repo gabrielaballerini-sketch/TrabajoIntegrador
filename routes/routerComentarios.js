@@ -1,12 +1,6 @@
 import express from 'express';
 
-import {
-  crearComentario,
-  cerrarComentarios,
-  abrirComentarios,
-  mostrarComentariosDenunciados,
-  borrarComentarioDenunciado,
-  desestimarComentarioDenunciado
+import {  crearComentario,  cerrarComentarios,  abrirComentarios,  mostrarComentariosDenunciados,  borrarComentarioDenunciado,  desestimarComentarioDenunciado
 } from '../controller/comentarioController.js';
 
 const router = express.Router();

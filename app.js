@@ -39,6 +39,11 @@ import routerValidador from './routes/routerValidador.js';
 
 import routerNotificaciones from "./routes/routerNotificaciones.js";
 
+import routerMensajes from './routes/routerMensajes.js';
+
+import routerIntereses from "./routes/routerIntereses.js";
+
+
 
 const PORT = process.env.PORT;
 
@@ -127,19 +132,19 @@ app.use('/comentarios',auth, comentarios);
 app.use('/buscador',buscador)
 
 
-app.use('/usuarios', usuarioRoutes);
+app.use('/usuarios',auth, usuarioRoutes);
 
 app.use('/valoraciones',auth,  routerValoracion);
 
 app.use('/denuncias', auth, routerDenuncias);
 
-app.use('/validador', routerValidador);
+app.use('/validador',auth, routerValidador);
 
 app.use("/notificaciones", auth, routerNotificaciones);
 
+app.use('/mensajes',auth, routerMensajes);
 
-
-
+app.use("/intereses", auth, routerIntereses);
 
 
 

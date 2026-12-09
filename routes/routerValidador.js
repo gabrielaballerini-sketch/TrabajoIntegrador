@@ -4,8 +4,8 @@ import { mostrarPanel, darDeBaja, desestimar } from '../controller/validadorCont
 
 const router = Router();
 
-router.get('/', auth, soloValidador, mostrarPanel);
-router.post('/:id/dar-de-baja', auth, soloValidador, darDeBaja);
-router.post('/:id/desestimar', auth, soloValidador, desestimar);
+router.get('/',  soloValidador, mostrarPanel);
+router.post('/:id/dar-de-baja',  soloValidador, darDeBaja);
+router.post('/:id/desestimar',  soloValidador, desestimar);
 
 export default router;

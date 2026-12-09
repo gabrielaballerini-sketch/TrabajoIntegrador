@@ -19,25 +19,29 @@ block contenido
           .list-group-item(
             class=notificacion.leida ? '' : 'list-group-item-light'
           )
+            .d-flex.justify-content-between.align-items-center
 
-            .d-flex.justify-content-between.align-items-start
-
+              
               div
-
                 p.mb-1= notificacion.texto
-
                 small.text-muted
                   = new Date(notificacion.createdAt).toLocaleString('es-AR')
 
                 if !notificacion.leida
                   span.badge.bg-primary.ms-2 Nueva
 
-              if !notificacion.leida
+              //- Columna Derecha: Botones de acción alineados
+              .d-flex.align-items-center.gap-2
 
-                form(
-                  action=`/notificaciones/${notificacion.id}/leida`
-                  method='POST'
-                )
+                if notificacion.tipo === 'interes'
+                  a.btn.btn-sm.btn-outline-success(
+                    href=`/mensajes/${notificacion.actor_id}`
+                  ) 💬 Ver conversación
 
-                  button.btn.btn-sm.btn-outline-primary(type='submit')
-                    | Marcar como leída
+                if !notificacion.leida
+                  form(
+                    action=`/notificaciones/${notificacion.id}/leida`
+                    method='POST'
+                    class='d-inline'
+                  )
+                    button.btn.btn-sm.btn-outline-primary(type='submit') Marcar como leída

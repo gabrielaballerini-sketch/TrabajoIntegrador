@@ -13,6 +13,8 @@ import { MotivoDenuncia } from '../models/MotivoDenuncia.js'
 
 import { fn, col, Op } from 'sequelize'
 
+import { Interes } from "../models/Interes.js";
+
 
 //USO PARA CUENTAS DERECHO EN LA BD
 /*fn (Function): Se usa para llamar a funciones de SQL nativas como AVG (promedio), COUNT (contar), SUM (sumar), MIN, MAX, etc.
@@ -35,7 +37,7 @@ const usuarioLogueado = req.session.usuario;
 
     const publicaciones1 = await Publicacion.findAll({
     where: {
-     estado: { [Op.ne]: 'dada_de_baja' } // ← excluye las dadas de baja
+     estado: { [Op.ne]: 'dada_de_baja' } //  excluye las dadas de baja
      },
 
 
@@ -81,6 +83,36 @@ const usuarioLogueado = req.session.usuario;
       idsSeguidos = misSeguidos.map(s => s.seguido_id);
     }
 
+
+// no creo intereses, solo consulto cuales imagenes tienen me interesa marcado por
+//ese usuario , para poder marcar si debo poner interes enviado
+
+
+
+ let imagenesConInteres = new Set();
+
+    if (usuarioLogueado) {
+
+      const intereses = await Interes.findAll({
+
+        where: { usuario_id: usuarioLogueado.id
+        },
+
+        attributes: ['imagen_id'],
+
+        raw: true
+
+      });
+
+      imagenesConInteres = new Set(
+        intereses.map(interes => interes.imagen_id)
+      );
+    }
+
+
+
+
+
 // Filtramos publicaciones privadas, si el usuariio cumple alguna de estas puede ver las publicaciones
 
 const publicacionesFiltradas = publicaciones.filter(pub => {
@@ -120,31 +152,41 @@ for(const publicacion of publicacionesFiltradas  ){
 
 // Cálculos de valoraciones
 //reduce, saca un promedio
+
+
 const valoraciones = imagen.valoraciones || [];
+
 imagen.cantidadValoraciones = valoraciones.length;
+
 imagen.promedio = valoraciones.length
     ? (valoraciones.reduce((acc, v) => acc + v.puntaje, 0) / valoraciones.length).toFixed(1)
     : 0;
 
 // Determinamos si el usuario ya votó
+
 imagen.miVoto = usuarioLogueado
     ? (valoraciones.find(v => String(v.usuario_id) === String(usuarioLogueado.id))?.puntaje || null)
     : null;
 
 // Lógica de permisos para votar
+
 imagen.puedeVotar = usuarioLogueado 
     && publicacion.autor 
     && String(publicacion.autor.id) !== String(usuarioLogueado.id) 
     && !imagen.miVoto;
 
+    
+  // solo   para saber si ya existe el interes
 
-
-
+imagen.interesMarcado = usuarioLogueado? imagenesConInteres.has(imagen.id)
+            : false;
 
 
 
     }
     
+
+    //seguir 
    //  Evaluamos si el usuario actual sigue al autor de ESTA publicación
       // Si el id del autor esta en nuestra lista de seguidos, da true. Si no, false.
      
@@ -175,11 +217,16 @@ const motivos = await MotivoDenuncia.findAll({ raw: true });
 
 
 res.render('home',{
-     publicaciones: publicacionesFiltradas, 
-    usuarioLogueado:req.session.usuario,
-    query: req.query,
-    motivos,
-     origen: '/home'
+    
+  publicaciones: publicacionesFiltradas, 
+  
+  usuarioLogueado:req.session.usuario,
+   
+  query: req.query,
+   
+  motivos,
+   
+    origen: '/home'
 
 });
    

@@ -12,7 +12,7 @@ import { Valoracion } from "../models/Valoracion.js";
 
 import { MotivoDenuncia } from '../models/MotivoDenuncia.js';
 
-import { crearNotificacion } from './NotificacionController.js';
+import { crearNotificacion } from './notificacionController.js';
 
 export const seguirUsuario = async (req,res)=>{
 

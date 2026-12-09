@@ -10,9 +10,9 @@ Notificacion.init(
       autoIncrement: true,
       primaryKey: true,
     },
-//enum, me interesaa? 
+
 tipo: {
-      type: DataTypes.ENUM('comentario','valoracion','seguidor','denuncia'),
+      type: DataTypes.ENUM('comentario','valoracion','seguidor','denuncia', 'interes'),
       allowNull: false,
     },
     leida: {

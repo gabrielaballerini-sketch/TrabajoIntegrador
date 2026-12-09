@@ -1,0 +1,79 @@
+extends layoutPrivado
+
+block contenido
+
+  .container.mt-4
+
+    .d-flex.justify-content-between.align-items-center.mb-4
+
+      h2.mb-0
+        | 💬 Mis conversaciones
+
+
+    if conversaciones.length === 0
+
+      .card.shadow-sm
+
+        .card-body.text-center.py-5
+
+          h5.text-muted
+            | Todavía no tenés conversaciones.
+
+          p.text-muted.mb-0
+            | Cuando alguien se interese por una imagen o se habilite un contacto, la conversación aparecerá acá.
+
+
+    else
+
+      .list-group.shadow-sm
+
+        each conversacion in conversaciones
+
+          a.list-group-item.list-group-item-action.py-3(
+            href=`/mensajes/${conversacion.otroUsuario.id}`
+          )
+
+            .d-flex.justify-content-between.align-items-center
+
+              .d-flex.align-items-center.gap-3
+
+                .rounded-circle.bg-primary.text-white.d-flex.align-items-center.justify-content-center(
+                  style="width:48px;height:48px;min-width:48px;"
+                )
+
+                  strong
+                    = (conversacion.otroUsuario.nombre || "?").charAt(0).toUpperCase()
+
+
+                div
+
+                  h5.mb-1
+                    = conversacion.otroUsuario.nombre + " " + conversacion.otroUsuario.apellido
+
+
+                  if conversacion.ultimoMensaje
+
+                    p.mb-0.text-muted.text-truncate(
+                      style="max-width:650px;"
+                    )
+                      = conversacion.ultimoMensaje.contenido
+
+                  else
+
+                    p.mb-0.text-muted
+                      | Todavía no hay mensajes.
+
+
+              .text-end.ms-3
+
+                if conversacion.ultimoMensaje
+
+                  small.text-muted.d-block
+                    = new Date(conversacion.ultimoMensaje.createdAt).toLocaleString("es-AR")
+
+
+                if conversacion.mensajesNoLeidos > 0
+
+                  span.badge.bg-primary.mt-1
+
+                    = conversacion.mensajesNoLeidos + " nuevo" + (conversacion.mensajesNoLeidos === 1 ? "" : "s")

@@ -1,0 +1,65 @@
+extends layoutPrivado.pug
+
+block contenido
+
+  .container.mt-4
+
+    .card.shadow
+
+      .card-header
+        h4.mb-0
+          | Conversación con #{otroUsuario.nombre} #{otroUsuario.apellido}
+
+      .card-body
+
+        if mensajes.length === 0
+
+          p.text-muted
+            | Todavía no hay mensajes.
+
+        else
+
+          each mensaje in mensajes
+
+            if mensaje.remitente_id === usuarioLogueado.id
+
+              .d-flex.justify-content-end.mb-2
+
+                .p-3.rounded.bg-primary.text-white(style="max-width:70%;")
+                  p.mb-1= mensaje.contenido
+                  small
+                    = new Date(mensaje.createdAt).toLocaleString()
+
+            else
+
+              .d-flex.justify-content-start.mb-2
+
+                .p-3.rounded.bg-light.border(style="max-width:70%;")
+
+                  strong
+                    = mensaje.remitente.nombre + ' ' + mensaje.remitente.apellido
+
+                  p.mb-1= mensaje.contenido
+
+                  small.text-muted
+                    = new Date(mensaje.createdAt).toLocaleString()
+
+
+      .card-footer
+
+        form(
+          action=`/mensajes/${otroUsuario.id}`
+          method="POST"
+        )
+
+          .input-group
+
+            input.form-control(
+              type="text"
+              name="contenido"
+              placeholder="Escribí un mensaje..."
+              required
+            )
+
+            button.btn.btn-primary(type="submit")
+              | Enviar

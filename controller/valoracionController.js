@@ -1,7 +1,7 @@
 import { Valoracion } from '../models/Valoracion.js';
 import { Imagen } from '../models/Imagen.js'; // Asegurate de importar el modelo
 import { Publicacion } from '../models/Publicacion.js';
-import { crearNotificacion } from './NotificacionController.js';
+import { crearNotificacion } from './notificacionController.js';
 
 
 export async function valorarImagen(req, res) {

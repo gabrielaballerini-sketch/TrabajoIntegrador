@@ -14,6 +14,7 @@ import { ColeccionPublicacion } from './ColeccionPublicacion.js'
 import { PublicacionEtiqueta } from './PublicacionEtiqueta.js'
 import { Rol } from './Rol.js';
 import { MotivoDenuncia } from './MotivoDenuncia.js';
+import { Interes } from './Interes.js'
 
 
 //usuario-publicacion , agregue 2 as
@@ -188,3 +189,12 @@ Rol.hasMany(Usuario, { foreignKey: 'rol_id', as: 'usuarios' });
 Usuario.belongsTo(Rol, { foreignKey: 'rol_id', as: 'rol' });
 
 
+
+Usuario.hasMany(Interes, {foreignKey: 'usuario_id', as: 'intereses',  onDelete: 'CASCADE'});
+
+Interes.belongsTo(Usuario, { foreignKey: 'usuario_id',  as: 'usuario'});
+
+
+Imagen.hasMany(Interes, { foreignKey: 'imagen_id', as: 'intereses',  onDelete: 'CASCADE'});
+
+Interes.belongsTo(Imagen, {foreignKey: 'imagen_id', as: 'imagen'});
