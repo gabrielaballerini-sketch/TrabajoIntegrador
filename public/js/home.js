@@ -3,41 +3,28 @@
 
 //querySelectorAll('.miniatura'): Busca todas las fotos pequeñas de la página.
 
+console.log('HOME.JS SE ESTÁ EJECUTANDO');
+
+console.log(
+  'Miniaturas encontradas:',
+  document.querySelectorAll('.miniatura').length
+);
+
 
 document.querySelectorAll('.miniatura').forEach((mini)=>{
 
+
+  
+
   mini.addEventListener('click', ()=>{
 
-/*
- buscando errores.. 
-  console.log('ID imagen:', mini.dataset.id);
-  console.log('Promedio:', mini.dataset.promedio);
-  console.log('Cantidad:', mini.dataset.cantidad);
-  console.log('Puede votar:', mini.dataset.puedevotar);
-  console.log('Mi voto:', mini.dataset.mivoto);
- console.log({
-    imagen: mini.dataset.id,
-    puedeVotar: mini.dataset.puedevotar,
-    miVoto: mini.dataset.mivoto
-  });
 
-
-  */
-
-
-//mini.closest('.card'):  Sube por el árbol HTML hasta encontrar el contenedor <div class="card"> de esa publicación en particular. 
-//Así se asegura de modificar solo la tarjeta correcta y no tocar las de otros posteos.
 
 
     const card = mini.closest('.card');
 
-    /*
-
-console.log("Imagen:", mini.dataset.id);
-console.log("puedeVotar:", mini.dataset.puedevotar);
-console.log("miVoto:", mini.dataset.mivoto);
-*/
-
+   
+  console.log('HICE CLICK EN MINIATURA:', mini.dataset.id);
 
 
 // Cambia la foto principal: Copia la URL de la miniatura cliqueada (mini.src) y se la pone a la imagen grande (principal.src).
@@ -45,6 +32,43 @@ console.log("miVoto:", mini.dataset.mivoto);
     if (principal) {
       principal.src = mini.src;
     }
+
+
+// Actualizar imagen seleccionada para denunciar
+const inputDenuncia = card.querySelector('.formDenunciaImagenId');
+
+if (inputDenuncia) {
+  inputDenuncia.value = mini.dataset.id;
+}
+
+// Reiniciar el formulario de denuncia al cambiar de imagen
+const formularioDenuncia = card.querySelector('.formDenuncia');
+const mensajeDenuncia = card.querySelector('.mensajeDenuncia');
+
+if (formularioDenuncia) {
+  formularioDenuncia.style.display = '';
+}
+
+if (mensajeDenuncia) {
+  mensajeDenuncia.textContent = '';
+  mensajeDenuncia.classList.add('d-none');
+}
+
+
+
+// Actualizar la licencia de la imagen principal
+const licenciaPrincipal = card.querySelector('.licenciaPrincipal');
+
+if (licenciaPrincipal) {
+  if (mini.dataset.licencia === 'copyright') {
+    licenciaPrincipal.textContent = '🔒 Privada';
+    licenciaPrincipal.className = 'badge bg-danger licenciaPrincipal mt-2';
+  } else {
+    licenciaPrincipal.textContent = '🔓 Pública';
+    licenciaPrincipal.className = 'badge bg-success licenciaPrincipal mt-2';
+  }
+}
+
 
 const promedio = card.querySelector('.promedioValoracion');
 const cantidad = card.querySelector('.cantidadValoraciones');
@@ -126,16 +150,25 @@ if (valoracionContainer) {
 
       </form>
     `;
-// CASO C: No puede votar (es su propia publicación o es invitado)
+// CASO C: No puede votar
+} else {
+
+  if (mini.dataset.logueado === 'false') {
+
+    valoracionContainer.innerHTML = `
+      <p class="text-muted small">
+        <a href="/auth/login">Iniciá sesión</a>
+        para puntuar esta imagen.
+      </p>
+    `;
+
   } else {
 
     valoracionContainer.innerHTML =
-      '<p class="text-muted small">No puedes valorar tu propia publicación.</p>';
+      '<p class="text-muted small">No podés valorar tu propia publicación.</p>';
   }
 }
-
-
-
+}
 
 
     if (form) {
@@ -163,6 +196,7 @@ if (valoracionContainer) {
   }
   });
 });
+
 
 
 

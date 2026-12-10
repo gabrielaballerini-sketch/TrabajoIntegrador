@@ -1,3 +1,4 @@
+
 import { Usuario } from '../models/Usuario.js';
 
 
@@ -12,7 +13,7 @@ export async function signupForm(req, res) {
 
 export async function signup(req, res) {
 
-    
+
     const { nombre, email, password, confPassword, apellido } = req.body;
 
     const name = nombre ? nombre.trim() : '';
@@ -23,7 +24,7 @@ export async function signup(req, res) {
     const pass = password ? password.trim() : '';
     const confirmPass = confPassword ? confPassword.trim() : '';
 
-   
+
     if (!name || !lastname || !mail || !pass || !confirmPass) {
         return res.status(400).render('auth/signup', {
             alert: {
@@ -34,7 +35,7 @@ export async function signup(req, res) {
         });
     }
 
-   
+
     if (pass !== confirmPass) {
         return res.status(400).render('auth/signup', {
             alert: {
@@ -49,15 +50,15 @@ export async function signup(req, res) {
     }
 
     try {
-        
+
         await Usuario.create({
             nombre: name,
             apellido: lastname,
             email: mail,
-            password: pass 
+            password: pass
         });
 
-       
+
         return res.status(201).render('auth/login', {
             alert: {
                 status: "success",
@@ -67,8 +68,8 @@ export async function signup(req, res) {
 
     } catch (error) {
         console.log('Error en signup: ', error);
-      
-      if (error.name === 'SequelizeUniqueConstraintError') {
+
+        if (error.name === 'SequelizeUniqueConstraintError') {
             return res.status(400).render('auth/signup', {
                 alert: {
                     status: "error",
@@ -95,7 +96,7 @@ export async function login(req, res) {
 
     const { email, password } = req.body;
 
-    
+
     const mail = email ? email.trim() : '';
     const pass = password ? password.trim() : '';
 
@@ -110,14 +111,14 @@ export async function login(req, res) {
     }
 
     try {
-     
+
         const usuario = await Usuario.findOne({
             where: {
                 email: mail
             }
         });
 
-       
+
         if (!usuario) {
             return res.status(400).render('auth/login', {
                 alert: {
@@ -129,10 +130,10 @@ export async function login(req, res) {
             });
         }
 
-       
+
         const isValidated = await usuario.validatePassword(pass);
-     
-      
+
+
         if (!isValidated) {
 
             return res.status(400).render('auth/login', {
@@ -145,27 +146,43 @@ export async function login(req, res) {
             });
         }
 
-        
-         //requiero solo esa info.. no la instancia completa
+        // Verificar que la cuenta este activa
+        if (!usuario.activo) {
+            return res.status(403).render('auth/login', {
+                alert: {
+                    status: "error",
+                    text: "Tu cuenta se encuentra inactiva. No podés iniciar sesión."
+                },
+                formValues: { email: mail }
+            });
+        }
+
+
+
+
+
+
+
+        //requiero solo esa info.. no la instancia completa
 
         req.session.usuario = {
 
-         id: usuario.id,
-         nombre: usuario.nombre,
-         apellido: usuario.apellido,
-         email: usuario.email,
-         rol_id: usuario.rol_id,
-         activo: usuario.activo
+            id: usuario.id,
+            nombre: usuario.nombre,
+            apellido: usuario.apellido,
+            email: usuario.email,
+            rol_id: usuario.rol_id,
+            activo: usuario.activo
 
-          };
-
-
+        };
 
 
 
 
-        
-    
+
+
+
+
         return res.redirect('/home');
 
     } catch (error) {
@@ -188,7 +205,7 @@ export async function logout(req, res) {
             return res.redirect('/home');
 
         }
-      
+
 
         return res.redirect('/auth/login');
     });

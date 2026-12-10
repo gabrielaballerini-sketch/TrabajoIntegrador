@@ -11,26 +11,21 @@ import { Valoracion } from "../models/Valoracion.js"
 
 import { MotivoDenuncia } from '../models/MotivoDenuncia.js'
 
-import { fn, col, Op } from 'sequelize'
+import { Op } from 'sequelize'
 
 import { Interes } from "../models/Interes.js";
 
 
-//USO PARA CUENTAS DERECHO EN LA BD
-/*fn (Function): Se usa para llamar a funciones de SQL nativas como AVG (promedio), COUNT (contar), SUM (sumar), MIN, MAX, etc.
-Ejemplo: fn('AVG', col('puntaje')) se traduce a SQL como AVG(puntaje).
-col (Column): Se usa para decirle a Sequelize a qué columna específica de la base de datos debe aplicarle esa función.
-*/
-
-
-
 
 //req.session.usuario será undefined para invitados
+
 export const mostrarHome=async(req, res)=>{
 try{
 
 
 const usuarioLogueado = req.session.usuario;
+
+console.log('USUARIO EN HOME:', usuarioLogueado);
 //voy a bd 
 // con este includes consigo el comentario de cada imagen , usuarios y 
 
@@ -104,28 +99,51 @@ const usuarioLogueado = req.session.usuario;
 
       });
 
-      imagenesConInteres = new Set(
-        intereses.map(interes => interes.imagen_id)
-      );
+
+
+
+      imagenesConInteres = new Set( intereses.map(interes => String(interes.imagen_id))
+);
     }
 
-
+const idsSeguidosSet = new Set((idsSeguidos || []).map(id => String(id)));
+  const idUsuarioActual = usuarioLogueado ? String(usuarioLogueado.id) : null;
 
 
 
 // Filtramos publicaciones privadas, si el usuariio cumple alguna de estas puede ver las publicaciones
+//reviso todas las imagenes 
 
-const publicacionesFiltradas = publicaciones.filter(pub => {
-
-  const esPublica = pub.imagenes[0]?.licencia !== 'copyright';
-  const esMia = usuarioLogueado && pub.autor && String(pub.autor.id) === String(usuarioLogueado.id);
-  const sigueAlAutor = pub.autor && idsSeguidos.includes(pub.autor.id);
-
-  return esPublica || esMia || sigueAlAutor;
-});
+// modif los IDs a texto para comparar correctamente y hago conjunto set sin repetidos
 
 
 
+
+
+
+const publicacionesFiltradas = publicaciones.map(publicacion => {
+
+    const autorId = publicacion.autor ? String(publicacion.autor.id)
+      : null;
+
+    const esMia = Boolean(idUsuarioActual && autorId && autorId === idUsuarioActual );
+
+    const sigueAlAutor = Boolean( idUsuarioActual && autorId && idsSeguidosSet.has(autorId));
+
+    const imagenesVisibles = (publicacion.imagenes || []).filter(imagen => {
+
+        const esPublica = imagen.licencia === 'sincopyright';
+
+        return esPublica || esMia || sigueAlAutor;
+
+      }).map(imagen => ({ ...imagen }));
+
+    return {
+      ...publicacion,
+      imagenes: imagenesVisibles
+    };
+  })
+  .filter(publicacion => publicacion.imagenes.length > 0);
 
   
 // pasamos de binario a texto formato base 64 
@@ -134,9 +152,6 @@ for(const publicacion of publicacionesFiltradas  ){
 
 
     for(const imagen of publicacion.imagenes || [] ){
-
-// Dentro del for(const publicacion of publicaciones)
-//console.log(`Publicación ID: ${publicacion.id} | Autor ID: ${publicacion.autor?.id} | Usuario Logueado ID: ${usuarioLogueado?.id}`);
 
         if (!imagen?.data) continue;
 
@@ -178,9 +193,8 @@ imagen.puedeVotar = usuarioLogueado
     
   // solo   para saber si ya existe el interes
 
-imagen.interesMarcado = usuarioLogueado? imagenesConInteres.has(imagen.id)
-            : false;
-
+imagen.interesMarcado = usuarioLogueado ? imagenesConInteres.has(String(imagen.id))
+  : false;
 
 
     }
@@ -191,24 +205,11 @@ imagen.interesMarcado = usuarioLogueado? imagenesConInteres.has(imagen.id)
       // Si el id del autor esta en nuestra lista de seguidos, da true. Si no, false.
      
 
-  if (publicacion.autor && usuarioLogueado) {
-        publicacion.siguiendoAutor = idsSeguidos.includes(publicacion.autor.id); 
-      } else {
-        publicacion.siguiendoAutor = false;
-      }
-    }
-
-/*
-
-console.log('PRIMERA PUBLICACION');
-console.log(
-  publicaciones[0]?.imagenes?.map(img => ({
-    id: img.id,
-    puedeVotar: img.puedeVotar,
-    miVoto: img.miVoto
-  }))
+  publicacion.siguiendoAutor = Boolean( usuarioLogueado &&  publicacion.autor &&
+  idsSeguidosSet.has(String(publicacion.autor.id))
 );
-*/
+
+}
 
 const motivos = await MotivoDenuncia.findAll({ raw: true });
 

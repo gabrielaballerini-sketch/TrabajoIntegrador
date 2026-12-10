@@ -91,7 +91,7 @@ const whereDenuncia = {
 
 
 
-        if (cantidadDenuncias >= 3) {
+        if (cantidadDenuncias > 3) {
           await Publicacion.update(
             { estado: 'en_revision' },
             { where: { id: imagen.publicacion_id } }

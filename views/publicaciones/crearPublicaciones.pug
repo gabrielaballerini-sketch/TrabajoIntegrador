@@ -30,6 +30,7 @@ block contenido
               type="file"
               name="imgs"
               id="img"
+              accept="image/*"
               multiple
             )
 
@@ -50,16 +51,7 @@ block contenido
               placeholder="Escribí un título"
             )
 
-          .mb-4
-          label.form-label(for="licencia") Tipo de Licencia
-            select.form-select(name="licencia")
-              option(value="sincopyright") 🔓 Pública
-              option(value="copyright") 🔒 Privada
-                     
-            .form-text Elegí si otros pueden usar tu imagen o si prefieres protegerla.
-                
-          .mb-4
-
+         
             label.form-label Descripción
 
 

@@ -1,16 +1,10 @@
 
 
-//selecciono del dom
-
-//aca es donde se guardan las fotoss
-
-//console.log('JS cargado');
-//console.log("acaaaaaaaaaa")
 
 
 const fileInput = document.getElementById('img');
 
-//console.log(fileInput);
+
 const contenedorPreviews = document.getElementById('imgsPreview');
 
 
@@ -28,22 +22,25 @@ fileInput.addEventListener('change', (e) => {
 
   contenedorPreviews.innerHTML = '';
 
-  // e.target.files: Contiene la lista de archivos reales que el usuario acaba de 
-  // seleccionar de su disco rígido
-//recorremos cada archivo 
 
-  for(const file of e.target.files){
+ const archivos = e.target.files;
 
-    // Saltamos archivos que no sean imágenes
-    if (!file.type.startsWith('image/')) continue;
+    // Recorremos los archivos seleccionados
+    for (let indice = 0; indice < archivos.length; indice++) {
 
-    //crea una url temporal en la memoria RAM del navegador .. Permite que el navegador pueda mostrar la foto en pantalla de inmediato sin necesidad de haberla 
-    // subido todavía al servidor backend.
-    const url = URL.createObjectURL(file);
+      const file = archivos[indice];
+
+      // Saltamos archivos que no sean imágenes
+      if (!file.type.startsWith('image/')) continue;
+
+      // Creamos una URL temporal para mostrar la imagen
+      const url = URL.createObjectURL(file);
+
 
  const col = document.createElement('div');
  col.classList.add('col-4'); // 3 imágenes por fila
 
+ //vista previa
 const img = document.createElement('img');
       img.src = url;
       img.classList.add('img-fluid', 'rounded');
@@ -54,6 +51,38 @@ const img = document.createElement('img');
       img.onload = () => URL.revokeObjectURL(url);
 
       col.appendChild(img);
+
+ // Creamos el texto del selector
+      const label = document.createElement('label');
+      label.classList.add('form-label', 'mt-2');
+      label.textContent = 'Licencia de esta imagen';
+
+      // Creamos el selector de licencia
+      const select = document.createElement('select');
+      select.classList.add('form-select');
+
+      // cada selector tiene su propio índice
+      //relaciono cada licencia con su imagen
+      select.name = `licencias[${indice}]`;
+
+      // Opción pública
+      const opcionPublica = document.createElement('option');
+      opcionPublica.value = 'sincopyright';
+      opcionPublica.textContent = '🔓 Pública';
+
+      // Opción privada
+      const opcionPrivada = document.createElement('option');
+      opcionPrivada.value = 'copyright';
+      opcionPrivada.textContent = '🔒 Privada';
+
+      select.appendChild(opcionPublica);
+      select.appendChild(opcionPrivada);
+
+      col.appendChild(label);
+      col.appendChild(select);
+
+      // Agregamos todo al contenedor
+
       contenedorPreviews.appendChild(col);
 
   }

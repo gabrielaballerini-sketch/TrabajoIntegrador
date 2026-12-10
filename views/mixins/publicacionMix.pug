@@ -7,12 +7,7 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
 
         .d-flex.align-items-center.gap-2
 
-          if publicacion.imagenes && publicacion.imagenes[0]
-            if publicacion.imagenes[0].licencia === 'copyright'
-              span.badge.bg-danger.fs-6.me-2 🔒 Privada
-            else
-              span.badge.bg-success.fs-6.me-2 🔓 Pública
-
+          
           if publicacion.autor
             if usuarioLogueado && String(publicacion.autor.id) === String(usuarioLogueado.id)
               a.fw-bold.text-decoration-none.text-dark(href="/perfil")
@@ -47,15 +42,14 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
 
       if usuarioLogueado && publicacion.autor && String(publicacion.autor.id) === String(usuarioLogueado.id)
         if !publicacion.bloqueada
-         .d-flex.gap-2
+          .d-flex.gap-2
             a.btn.btn-sm.btn-outline-primary(href=`/publicaciones/${publicacion.id}/editar`) ✏️ Editar
             form(action=`/publicaciones/${publicacion.id}/eliminar` method="POST")
-             button.btn.btn-sm.btn-outline-danger(
+              button.btn.btn-sm.btn-outline-danger(
                 type="submit"
                 onclick="return confirm('¿Seguro que querés eliminar esta publicación?')") 🗑 Eliminar
         else
           p.text-muted.small 🔒 Esta publicación tiene denuncias y no puede ser modificada.
-        
 
       //- IMAGEN PRINCIPAL + VALORACIÓN
       if publicacion.imagenes && publicacion.imagenes.length > 0
@@ -64,7 +58,14 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
           style="max-height:500px; object-fit:cover;"
         )
 
-        //- VALORACIÓN
+        if publicacion.imagenes[0].licencia === 'copyright'
+         span.badge.bg-danger.licenciaPrincipal.mt-2 🔒 Privada
+        else
+         span.badge.bg-success.licenciaPrincipal.mt-2 🔓 Pública
+
+
+       
+        
         .mt-3
           p.mb-1
             strong Valoración promedio:
@@ -97,40 +98,44 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
                     style="font-size:1.8rem; text-decoration:none;"
                   ) ★
 
+            else if usuarioLogueado && publicacion.autor && String(publicacion.autor.id) === String(usuarioLogueado.id)
+              p.text-muted.small
+                | No podés valorar tu propia publicación.
+
             else if usuarioLogueado
-              p.text-muted.small No podés valorar tu propia publicación.
+              p.text-muted.small
+                | Ya votaste o no podés valorar esta imagen.
 
             else
               p.text-muted.small
-                a(href="/auth/login") Iniciá sesión
-                |  para puntuar esta imagen.
+                a(href="/auth/login")
+                  | Iniciá sesión
+                |  para puntuar esta imagen
 
           if usuarioLogueado && publicacion.autor && String(publicacion.autor.id) !== String(usuarioLogueado.id)
-          
+
             .mt-3
-          
+
               if publicacion.imagenes[0].interesMarcado
-          
+
                 button.btn.btn-success(
                   type="button"
                   disabled
                 )
                   | ✅ Interés enviado
-          
+
               else
-          
+
                 form(
                   action=`/intereses/${publicacion.imagenes[0].id}`
                   method="POST"
                 )
-          
+
                   button.btn.btn-outline-success(
                     type="submit"
                     onclick="return confirm('¿Querés informar que estás interesado/a en adquirir esta imagen?')"
                   )
                     | 💰 Me interesa
-
-
 
         //- MINIATURAS (solo si hay más de una imagen)
         if publicacion.imagenes.length > 1
@@ -144,7 +149,9 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
                 data-puedevotar=imagen.puedeVotar ? 'true' : 'false'
                 data-mivoto=imagen.miVoto ? String(imagen.miVoto) : ''
                 data-autor=publicacion.autor ? publicacion.autor.id : ''
+                data-logueado=usuarioLogueado ? 'true' : 'false'
                 data-comentarios=JSON.stringify(imagen.comentarios || [])
+                data-licencia=imagen.licencia
                 style="width:80px; height:80px; object-fit:cover; cursor:pointer;"
               )
         if usuarioLogueado && publicacion.autor && String(publicacion.autor.id) !== String(usuarioLogueado.id)
@@ -158,21 +165,20 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
             .collapse.mt-2(id=`denunciaImagen-${publicacion.imagenes[0].id}`)
               form.formDenuncia(action="/denuncias/crear" method="POST")
                 input(type="hidden" name="tipo" value="imagen")
-                input(type="hidden" name="imagen_id" value=publicacion.imagenes[0].id)
-            
+                input.formDenunciaImagenId( type="hidden" name="imagen_id" value=publicacion.imagenes[0].id)
+
+
+
+
                 select.form-select.mb-2(name="motivo_id" required)
                   option(value="" disabled selected) Elegí un motivo
                   each motivo in motivos
                     option(value=motivo.id)= motivo.nombre
-            
+
                 textarea.form-control.mb-2(name="descripcion" rows="2" placeholder="Descripción opcional")
                 button.btn.btn-danger.btn-sm(type="submit") Enviar denuncia
-            
+
               .mensajeDenuncia
-
-            
-
-
 
       //- COMENTARIOS
       hr
@@ -197,22 +203,21 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
                     form.formDenuncia(action="/denuncias/crear" method="POST")
                       input(type="hidden" name="tipo" value="comentario")
                       input(type="hidden" name="comentario_id" value=comentario.id)
-                  
+
                       select.form-select.mb-2(name="motivo_id" required)
                         option(value="" disabled selected) Motivo
                         each motivo in motivos
                           option(value=motivo.id)= motivo.nombre
-                  
+
                       textarea.form-control.mb-2(
                         name="descripcion"
                         rows="2"
                         placeholder="Descripción opcional"
                       )
-                  
-                      button.btn.btn-danger.btn-sm(type="submit") Enviar
-                  
-                    .mensajeDenuncia
 
+                      button.btn.btn-danger.btn-sm(type="submit") Enviar
+
+                    .mensajeDenuncia
 
         else
           p.text-muted No hay comentarios todavía

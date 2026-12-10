@@ -1,55 +1,237 @@
 extends layoutPrivado.pug
 
 block contenido
-  .container.mt-4
+  .container.mt-4.mb-5
 
-    h1.mb-4.text-center(style="color:#667eea;") 🛡 Panel del Validador
+    h1.text-center.mb-2(style="color:#667eea;") 🛡 Panel de Moderación
+
+    p.text-center.text-muted
+      | Consulta de denuncias, decisiones y usuarios sancionados.
+
+    if usuarioLogueado.rol_id === 1
+      .alert.alert-primary.text-center
+        strong Perfil: Validador
+        |  — Tenés permisos para resolver denuncias.
+
+    else
+      .alert.alert-info.text-center
+        strong Perfil: Administrador
+        |  — Tenés permisos de consulta, no de moderación.
+
+
+    //- CONTADORES
+
+    .row.g-3.mb-4
+
+      .col-md-3
+        .card.shadow-sm.border-0.h-100
+          .card-body.text-center
+            h2.text-warning= publicaciones.length
+            p.mb-0 Pendientes de revisión
+
+      .col-md-3
+        .card.shadow-sm.border-0.h-100
+          .card-body.text-center
+            h2.text-danger= totalBajas
+            p.mb-0 Publicaciones dadas de baja
+
+      .col-md-3
+        .card.shadow-sm.border-0.h-100
+          .card-body.text-center
+            h2.text-danger= usuariosInactivos.length
+            p.mb-0 Usuarios inactivos
+
+      .col-md-3
+        .card.shadow-sm.border-0.h-100
+          .card-body.text-center
+            h2.text-success= totalDesestimaciones
+            p.mb-0 Desestimaciones
+
+
+
+    //-  PUBLICACIONES PENDIENTES
+   
+
+    h3.mt-4.mb-3 📋 Publicaciones pendientes
 
     if !publicaciones || publicaciones.length === 0
-      .alert.alert-success.text-center No hay publicaciones en revisión.
+      .alert.alert-success
+        | No hay publicaciones pendientes de revisión.
 
     else
       each pub in publicaciones
-        .card.border-0.shadow.rounded-4.mb-5
+
+        .card.border-0.shadow.rounded-4.mb-4
           .card-body.p-4
 
-            //- ENCABEZADO
             .d-flex.justify-content-between.align-items-center.mb-3
               div
-                h5.mb-0= pub.titulo
-                small.text-muted Autor: #{pub.autor.nombre} #{pub.autor.apellido} — #{pub.autor.email}
+                h5= pub.titulo
+                small.text-muted
+                  | Autor: #{pub.autor.nombre} #{pub.autor.apellido}
+                  |  — #{pub.autor.email}
+
               span.badge.bg-warning.text-dark En revisión
 
-            //- IMÁGENES
-            if pub.imagenes && pub.imagenes.length > 0
+
+            if pub.descripcion
+              p= pub.descripcion
+
+
+            if pub.imagenes && pub.imagenes.length
               .d-flex.gap-3.flex-wrap.mb-3
+
                 each img in pub.imagenes
-                  div
+                  .border.rounded.p-2
+
                     img.rounded(
                       src=img.src
-                      style="width:150px; height:150px; object-fit:cover;"
+                      style="width:150px;height:150px;object-fit:cover;"
                     )
 
-                    //- DENUNCIAS DE ESA IMAGEN
-                    if img.denuncias && img.denuncias.length > 0
-                      p.mt-2.mb-1.fw-bold.text-danger #{img.denuncias.length} denuncia(s):
+                    if img.denuncias && img.denuncias.length
+
+                      p.text-danger.fw-bold.mt-2
+                        | #{img.denuncias.length} denuncia(s)
+
                       each denuncia in img.denuncias
-                        .border.rounded.p-2.mb-1.bg-light(style="font-size:0.85rem;")
-                          strong= denuncia.denunciante.nombre + ': '
-                          span= denuncia.motivoDenuncia ? denuncia.motivoDenuncia.nombre : 'sin motivo'
+
+                        .border.rounded.bg-light.p-2.mb-2
+                          strong= denuncia.denunciante.nombre
+                          br
+                          span= denuncia.motivoDenuncia ? denuncia.motivoDenuncia.nombre : 'Sin motivo'
+
                           if denuncia.descripcion
                             p.mb-0.text-muted= denuncia.descripcion
 
-            //- BOTONES
-            .d-flex.gap-3.mt-3
-              form(action=`/validador/${pub.id}/dar-de-baja` method="POST")
-                button.btn.btn-danger(
-                  type="submit"
-                  onclick="return confirm('¿Dar de baja esta publicación?')"
-                ) 🗑 Dar de baja
 
-              form(action=`/validador/${pub.id}/desestimar` method="POST")
-                button.btn.btn-success(
-                  type="submit"
-                  onclick="return confirm('¿Desestimar todas las denuncias?')"
-                ) ✅ Desestimar denuncias
+            //- SOLO EL VALIDADOR PUEDE DECIDIR
+
+            if usuarioLogueado.rol_id === 1
+
+              .d-flex.gap-2.mt-3.flex-wrap
+
+                form(
+                  action=`/validador/${pub.id}/dar-de-baja`
+                  method="POST"
+                )
+                  button.btn.btn-danger(
+                    type="submit"
+                    onclick="return confirm('¿Confirmás la baja de esta publicación?')"
+                  ) Dar de baja
+
+                form(
+                  action=`/validador/${pub.id}/desestimar`
+                  method="POST"
+                )
+                  button.btn.btn-success(
+                    type="submit"
+                    onclick="return confirm('¿Confirmás que querés desestimar las denuncias?')"
+                  ) Desestimar denuncias
+
+
+    hr.my-5
+
+
+    
+    //- HISTORIAL DE MODERACIÓN
+
+
+    h3.mb-3 📚 Historial de moderación
+
+    if !historial || historial.length === 0
+
+      .alert.alert-info
+        | Todavía no hay decisiones registradas.
+
+    else
+
+      .table-responsive
+        table.table.table-striped.table-hover.align-middle
+
+          thead.table-dark
+            tr
+              th Fecha
+              th Validador
+              th Publicación
+              th Autor
+              th Decisión
+              th Observación
+
+          tbody
+
+            each accion in historial
+
+              tr
+
+                td= new Date(accion.createdAt).toLocaleString('es-AR')
+
+                td
+                  if accion.validador
+                    | #{accion.validador.nombre} #{accion.validador.apellido}
+                  else
+                    | Usuario no disponible
+
+                td
+                  if accion.publicacion
+                    = accion.publicacion.titulo
+                  else
+                    | Publicación no disponible
+
+                td
+                  if accion.publicacion && accion.publicacion.autor
+                    | #{accion.publicacion.autor.nombre} #{accion.publicacion.autor.apellido}
+                  else
+                    | No disponible
+
+                td
+                  if accion.accion === 'baja'
+                    span.badge.bg-danger Publicación dada de baja
+                  else
+                    span.badge.bg-success Denuncias desestimadas
+
+                td= accion.observacion || '-'
+
+
+    hr.my-5
+
+
+
+    //-  USUARIOS INACTIVOS
+
+
+    h3.mb-3 🚫 Usuarios inactivos
+
+    if !usuariosInactivos || usuariosInactivos.length === 0
+
+      .alert.alert-success
+        | No hay usuarios inactivos.
+
+    else
+
+      .table-responsive
+        table.table.table-striped.table-hover.align-middle
+
+          thead.table-dark
+            tr
+              th Usuario
+              th Email
+              th Publicaciones dadas de baja
+              th Estado
+
+          tbody
+
+            each usuario in usuariosInactivos
+
+              tr
+
+                td= usuario.nombre + ' ' + usuario.apellido
+
+                td= usuario.email
+
+                td
+                  span.badge.bg-danger
+                    = usuario.publicaciones.length
+
+                td
+                  span.badge.bg-danger Inactivo

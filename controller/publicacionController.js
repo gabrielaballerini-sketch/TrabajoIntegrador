@@ -48,31 +48,36 @@ export const crearPublicacion = async (req, res) => {
 
     const archivos = req.files || [];
     
-    if (archivos.length > 0) {
+   
+    // Recuperamos las licencias enviadas desde el formulario
+const licenciasRecibidas = req.body.licencias || [];
 
-      const licencia = req.body.licencia || 'sincopyright';
+// Nos aseguramos de tener un arreglo
+const licencias = Array.isArray(licenciasRecibidas) ? licenciasRecibidas : [licenciasRecibidas];
 
-      // Usamos Promise.all para guardar todas las imágenes en paralelo
-      const promesasImagenes = archivos.map(file => {
+if (archivos.length > 0) {
 
+  const promesasImagenes = archivos.map((file, indice) => {
 
+    // Obtenemos la licencia correspondiente a esta imagen
+    let licencia = licencias[indice] || 'sincopyright';
 
-        return Imagen.create({
-          data: file.buffer,
-
-          metadata: file.mimetype.split('/')[1], // Extrae 'png', 'jpeg', etc.
-          publicacion_id: publicacion.id,    // Vincula a la publicación actual
-          licencia: licencia 
-        
-        });
-      });
-
-
-      await Promise.all(promesasImagenes);
+    // Verificamos que sea una licencia válida
+    if (!['copyright', 'sincopyright'].includes(licencia)) {
+      licencia = 'sincopyright';
     }
 
+    return Imagen.create({
+      data: file.buffer,
+      metadata: file.mimetype.split('/')[1],
+      publicacion_id: publicacion.id,
+      licencia: licencia
+    });
 
+  });
 
+  await Promise.all(promesasImagenes);
+}
 
     res.redirect('/home');
 
