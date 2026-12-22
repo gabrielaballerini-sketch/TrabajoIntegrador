@@ -1,0 +1,36 @@
+
+extends layoutPrivado.pug
+
+block contenido
+  .container.mt-4
+    h2.mb-4 ❤️ Mis favoritos
+
+    if !favoritos || favoritos.length === 0
+      .alert.alert-info Todavía no guardaste publicaciones favoritas.
+
+    else
+      .row
+        each publicacion in favoritos
+          .col-md-6.col-lg-4.mb-4
+            .card.shadow-sm.h-100
+              .card-body
+                h5.card-title= publicacion.titulo
+
+                if publicacion.autor
+                  p.text-muted.small
+                    | Por #{publicacion.autor.nombre} #{publicacion.autor.apellido}
+
+                p.card-text= publicacion.descripcion
+
+                if publicacion.imagenes && publicacion.imagenes.length > 0
+                  img.img-fluid.rounded.mb-3(
+                    src=publicacion.imagenes[0].src
+                    style="width:100%; max-height:250px; object-fit:cover;"
+                  )
+
+                form(
+                  action=`/favoritos/${publicacion.id}/quitar`
+                  method="POST"
+                )
+                  button.btn.btn-outline-danger.btn-sm(type="submit")
+                    | Quitar de favoritos

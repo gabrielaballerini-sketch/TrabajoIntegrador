@@ -1,0 +1,42 @@
+
+extends layoutPrivado.pug
+
+block contenido
+  .container.mt-4
+    a.btn.btn-outline-secondary.btn-sm.mb-3(href="/colecciones")
+      | ← Volver a mis colecciones
+
+    h2.mb-4
+      | 📁 #{coleccion.nombre}
+
+    if !coleccion.publicaciones || coleccion.publicaciones.length === 0
+      .alert.alert-info
+        | Esta colección todavía no tiene publicaciones.
+
+    else
+      .row
+        each publicacion in coleccion.publicaciones
+          .col-md-6.col-lg-4.mb-4
+            .card.shadow-sm.h-100
+              .card-body
+                h5.card-title= publicacion.titulo
+
+                if publicacion.autor
+                  p.text-muted.small
+                    | Por #{publicacion.autor.nombre} #{publicacion.autor.apellido}
+
+                if publicacion.descripcion
+                  p.card-text= publicacion.descripcion
+
+                if publicacion.imagenes && publicacion.imagenes.length > 0
+                  img.img-fluid.rounded.mb-3(
+                    src=publicacion.imagenes[0].src
+                    style="width:100%; max-height:250px; object-fit:cover;"
+                  )
+
+                form(
+                  action=`/colecciones/${coleccion.id}/publicaciones/${publicacion.id}/quitar`
+                  method="POST"
+                )
+                  button.btn.btn-outline-danger.btn-sm(type="submit")
+                    | Quitar de esta colección

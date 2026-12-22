@@ -32,6 +32,42 @@ mixin tarjetaPublicacion(publicacion, usuarioLogueado)
 
       //- TÍTULO Y DESCRIPCIÓN
       h5.card-title= publicacion.titulo
+
+      if usuarioLogueado
+              .d-flex.flex-wrap.gap-2.mt-2
+      
+                form(action=`/favoritos/${publicacion.id}/agregar` method="POST")
+                  button.btn.btn-sm.btn-outline-danger(type="submit")
+                    | ♡ Guardar en favoritos
+      
+                if coleccionesUsuario && coleccionesUsuario.length > 0
+                  form.d-flex.gap-2(
+                    action="/colecciones/agregar-publicacion"
+                    method="POST"
+                  )
+                    input(
+                      type="hidden"
+                      name="publicacion_id"
+                      value=publicacion.id
+                    )
+      
+                    select.form-select.form-select-sm(
+                      name="coleccion_id"
+                      required
+                    )
+                      option(value="" disabled selected) Elegí colección
+                      each coleccion in coleccionesUsuario
+                        option(value=coleccion.id)= coleccion.nombre
+      
+                    button.btn.btn-sm.btn-outline-primary(type="submit")
+                      | 📁 Guardar
+      
+                else
+                  a.btn.btn-sm.btn-outline-primary(href="/colecciones")
+                    | Crear colección
+
+
+
       p.card-text= publicacion.descripcion
       hr.text-muted.opacity-25
 

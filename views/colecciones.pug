@@ -1,0 +1,47 @@
+
+extends layoutPrivado.pug
+
+block contenido
+  .container.mt-4
+    h2.mb-4 📁 Mis colecciones
+
+    .card.shadow-sm.mb-4
+      .card-body
+        h5 Crear una colección
+
+        form(action="/colecciones/crear" method="POST")
+          .input-group
+            input.form-control(
+              type="text"
+              name="nombre"
+              maxlength="60"
+              placeholder="Ej: Paisajes, Viajes, Inspiración"
+              required
+            )
+            button.btn.btn-primary(type="submit") Crear
+
+    if !colecciones || colecciones.length === 0
+      .alert.alert-info Todavía no creaste ninguna colección.
+
+    else
+      .row
+        each coleccion in colecciones
+          .col-md-6.col-lg-4.mb-3
+            .card.shadow-sm.h-100
+              .card-body
+                h5.card-title= coleccion.nombre
+
+                p.text-muted
+                  | #{coleccion.publicaciones.length} publicaciones
+
+                a.btn.btn-outline-primary.btn-sm(
+                  href=`/colecciones/${coleccion.id}`
+                ) Ver colección
+
+                form.mt-2(
+                  action=`/colecciones/${coleccion.id}/eliminar`
+                  method="POST"
+                  onsubmit="return confirm('¿Eliminar esta colección?')"
+                )
+                  button.btn.btn-outline-danger.btn-sm(type="submit")
+                    | Eliminar colección

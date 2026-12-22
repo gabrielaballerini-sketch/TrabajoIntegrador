@@ -16,6 +16,9 @@ import { Rol } from './Rol.js';
 import { MotivoDenuncia } from './MotivoDenuncia.js';
 import { Interes } from './Interes.js'
 import { AccionValidador } from './AccionValidador.js';
+import { Favorito } from './Favorito.js';
+
+
 
 //usuario-publicacion , agregue 2 as
 Usuario.hasMany(Publicacion,{foreignKey:'usuario_id',as:'publicaciones',onDelete:'CASCADE'});
@@ -210,3 +213,11 @@ Publicacion.hasMany(AccionValidador, {foreignKey: 'publicacion_id', as: 'histori
 
 AccionValidador.belongsTo(Publicacion, {foreignKey: 'publicacion_id',as: 'publicacion'
 });
+
+Usuario.hasMany(Favorito, { foreignKey: 'usuario_id', as: 'favoritos', onDelete: 'CASCADE'});
+
+Favorito.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario'});
+
+Publicacion.hasMany(Favorito, { foreignKey: 'publicacion_id', as: 'favoritos',  onDelete: 'CASCADE'});
+
+Favorito.belongsTo(Publicacion, { foreignKey: 'publicacion_id', as: 'publicacion'});

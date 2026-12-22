@@ -1,0 +1,47 @@
+extends layoutPrivado.pug
+
+block contenido
+  .container.mt-4.mb-5
+    .text-center.mb-4
+      h2.fw-bold 🔥 Publicaciones populares
+      p.text-muted
+        | Las publicaciones más elegidas por la comunidad.
+
+    if !publicaciones || publicaciones.length === 0
+      .alert.alert-info.text-center
+        | Todavía no hay publicaciones populares para mostrar.
+    else
+      .row
+        each publicacion, index in publicaciones
+          - const puesto = publicacion.puesto || (index + 1)
+          .col-md-6.col-lg-4.mb-4
+            .card.shadow-sm.h-100.border-0
+              .text-center.py-2.bg-light
+                if puesto === 1
+                  strong 🥇 PRIMER PUESTO
+                else if puesto === 2
+                  strong 🥈 SEGUNDO PUESTO
+                else if puesto === 3
+                  strong 🥉 TERCER PUESTO
+                else
+                  strong.text-muted #{puesto}° PUESTO
+
+              if publicacion.imagenes && publicacion.imagenes.length > 0
+                img.card-img-top(
+                  src=publicacion.imagenes[0].src
+                  alt=publicacion.titulo
+                  style="height:220px; object-fit:cover;"
+                )
+
+              .card-body.d-flex.flex-column
+                h5.card-title= publicacion.titulo
+
+                if publicacion.autor
+                  p.text-muted.small.mb-2
+                    | Por #{publicacion.autor.nombre} #{publicacion.autor.apellido}
+
+                p.text-danger.fw-semibold.mb-2
+                  | ❤️ #{publicacion.cantidadFavoritos} favoritos
+
+                if publicacion.descripcion
+                  p.card-text= publicacion.descripcion

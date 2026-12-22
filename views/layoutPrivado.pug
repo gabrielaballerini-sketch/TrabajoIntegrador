@@ -36,9 +36,11 @@ block content
           a.nav-link(href='/usuarios/seguidores') Seguidores: #{cantidadSeguidores}
           a.nav-link(href='/usuarios/siguiendo') Siguiendo: #{cantidadSiguiendo}
           a.nav-link(href='/usuarios/siguiendo/publicaciones') Novedades
-          a.nav-link(href='#') Favoritos
+          a.nav-link(href='/favoritos') ❤️ Favoritos
+          a.nav-link(href='/colecciones') 📁 Colecciones
           a.nav-link(href='/notificaciones') Notificaciones
           a.nav-link(href='/mensajes') 💬 Mensajes
+          a.nav-link(href="/populares") Publicaciones populares
 
 
           if usuario && usuario.rol_id === 1

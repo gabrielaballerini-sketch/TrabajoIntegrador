@@ -43,6 +43,13 @@ import routerMensajes from './routes/routerMensajes.js';
 
 import routerIntereses from "./routes/routerIntereses.js";
 
+import routerFavoritos from './routes/routerFavoritos.js';
+
+import routerColecciones from './routes/routerColecciones.js';
+
+import { Coleccion } from './models/Coleccion.js';
+
+import routerPopulares from "./routes/routerPopulares.js";
 
 
 const PORT = process.env.PORT;
@@ -52,6 +59,7 @@ const app = express();
 app.use(express.static('public'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 
 
 
@@ -81,23 +89,45 @@ app.use((req,res,next)=>{
 })
 
 
-
 app.use(async (req, res, next) => {
+
   if (req.session.usuario) {
+
     try {
-      res.locals.cantidadSeguidores = await Seguidor.count({ where: { seguido_id: req.session.usuario.id } });
-      res.locals.cantidadSiguiendo = await Seguidor.count({ where: { seguidor_id: req.session.usuario.id } });
-    } catch {
+
+      res.locals.cantidadSeguidores = await Seguidor.count({
+        where: { seguido_id: req.session.usuario.id }
+      });
+
+      res.locals.cantidadSiguiendo = await Seguidor.count({
+        where: { seguidor_id: req.session.usuario.id }
+      });
+
+      res.locals.coleccionesUsuario = await Coleccion.findAll({
+        where: { usuario_id: req.session.usuario.id },
+        attributes: ['id', 'nombre'],
+        order: [['nombre', 'ASC']]
+      });
+
+    } catch (error) {
+
       res.locals.cantidadSeguidores = 0;
       res.locals.cantidadSiguiendo = 0;
+      res.locals.coleccionesUsuario = [];
+
     }
+
   } else {
+
     res.locals.cantidadSeguidores = 0;
     res.locals.cantidadSiguiendo = 0;
-  }
-  next();
-});
+    res.locals.coleccionesUsuario = [];
 
+  }
+
+  next();
+
+});
 
 
 
@@ -147,6 +177,11 @@ app.use('/mensajes',auth, routerMensajes);
 app.use("/intereses", auth, routerIntereses);
 
 
+app.use('/favoritos', auth, routerFavoritos);
+
+app.use('/colecciones', auth, routerColecciones);
+
+app.use("/populares", auth, routerPopulares);
 
 //sincronizamos la bd con sync
 sequelize.sync()

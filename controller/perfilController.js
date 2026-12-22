@@ -234,17 +234,30 @@ for (const publicacion of publicaciones) {
         where: { seguido_id: idVisitadoNum }
       });
 
-      const publicacionesFiltradas = publicaciones.filter(pub => {
-        const esPublica = pub.imagenes[0]?.licencia !== 'copyright';
-        const sigueAlAutor = !!relacion;
-        return esPublica || sigueAlAutor;
-      });
 
+      // FILTRAR LAS IMÁGENES SEGÚN LOS PERMISOS DEL VISITANTE
 
+      const publicacionesFiltradas = publicaciones
+        .map(pub => {
 
+          // Si sigue al autor, puede ver todas las imágenes.
+          // Si no lo sigue, solamente puede ver las públicas.
+          const imagenesVisibles = relacion
+            ? (pub.imagenes || [])
+            : (pub.imagenes || []).filter(
+                imagen => imagen.licencia === 'sincopyright'
+              );
 
+          return {
+            ...pub,
+            imagenes: imagenesVisibles
+          };
+        })
+        // No mostramos publicaciones sin imágenes visibles
+        .filter(pub => pub.imagenes.length > 0);
 
-
+  
+/*
       console.log("=== CONTROL DE BOTÓN ===");
       console.log("¿Encontró relación en BD?:", relacion);
       console.log("¿Qué le llega a siguiendo?:", !!relacion);
@@ -255,7 +268,7 @@ for (const publicacion of publicaciones) {
       console.log("USUARIO LOGUEADO:", req.session.usuario.id);
       console.log("SIGUIENDO:", !!relacion);
 
-
+*/
       const motivos = await MotivoDenuncia.findAll({ raw: true });
 
       console.log("RELACION:", relacion);
